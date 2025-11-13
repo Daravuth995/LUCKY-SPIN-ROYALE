@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lucky Spin Royale</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+    
+    :root {
+      --deep-violet: #0B0520;
+      --indigo: #1A0E4D;
+      --royal-gold: #FFD85C;
+      --teal-blue: #13C2C2;
+      --magenta-pulse: #FF4081;
+      --white: #FFFFFF;
+      --glass: rgba(255, 255, 255, 0.1);
+      --glass-dark: rgba(0, 0, 0, 0.2);
+      --glow: 0 0 30px rgba(255, 216, 92, 0.4);
+      --wheel-size: 80vmin;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--deep-violet), var(--indigo));
+      background-attachment: fixed;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* Animated background shimmer */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 30%, rgba(255, 216, 92, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(19, 194, 194, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 40% 80%, rgba(255, 64, 129, 0.05) 0%, transparent 50%);
+      z-index: -1;
+      animation: shimmer 15s infinite linear;
+    }
+
+    /* Login Box */
+    .login-box {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+      backdrop-filter: blur(25px) saturate(180%);
+      -webkit-backdrop-filter: blur(25px) saturate(180%);
+      padding: 40px;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow:
+        0 12px 40px rgba(0, 0, 0, 0.25),
+        inset 0 1px 2px rgba(255, 255, 255, 0.1);
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .login-box::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        to bottom right,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.1) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: rotate(30deg);
+      animation: shine 6s infinite;
+      z-index: -1;
+    }
+
+    .login-box:hover {
+      transform: translateY(-5px);
+      box-shadow:
+        0 16px 50px rgba(0, 0, 0, 0.35),
+        inset 0 1px 2px rgba(255, 255, 255, 0.15);
+    }
+
+    /* Loading Animation */
+    .loading-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(11, 5, 32, 0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 24px;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      z-index: 10;
+    }
+
+    .loading-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .loading-spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid rgba(255, 216, 92, 0.2);
+      border-top-color: var(--royal-gold);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    /* Game Container */
+    .game-container {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    /* Game Header */
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      padding: 20px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .player-info {
+      display: flex;
+      gap: 20px;
+    }
+
+    .player-info p {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    .player-info p:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .player-info p span {
+      font-weight: 700;
+      color: var(--royal-gold);
+    }
+
+    /* Game Title */
+    .game-title {
+      text-align: center;
+      margin: 10px 0;
+    }
+
+    .game-title h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--royal-gold), var(--teal-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 20px rgba(255, 216, 92, 0.5);
+      margin-bottom: 10px;
+      letter-spacing: 2px;
+    }
+
+    .game-title p {
+      font-size: 1.2rem;
+      opacity: 0.8;
+    }
+
+    /* Wheel Container */
+    .wheel-container {
+      position: relative;
+      width: var(--wheel-size);
+      height: var(--wheel-size);
+      max-width: 500px;
+      max-height: 500px;
+      margin: 20px auto;
+    }
+
+    .wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+      transition: transform 4s cubic-bezier(0.17, 0.67, 0.21, 0.99);
+      box-shadow: 
+        var(--glow),
+        0 0 0 8px rgba(255, 216, 92, 0.3),
+        0 0 0 16px rgba(19, 194, 194, 0.2);
+      background: linear-gradient(135deg, rgba(255, 216, 92, 0.1), rgba(19, 194, 194, 0.1));
+    }
+
+    .wheel-segment {
+      position: absolute;
+      width: 50%;
+      height: 50%;
+      transform-origin: bottom right;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .segment-content {
+      position: absolute;
+      width: 70%;
+      left: 0;
+      text-align: center;
+      transform-origin: center;
+      transform: rotate(45deg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .segment-emoji {
+      font-size: 2.5rem;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+    }
+
+    .segment-name {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--white);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    }
+
+    .wheel-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, var(--royal-gold), var(--teal-blue));
+      border-radius: 50%;
+      z-index: 10;
+      box-shadow: 0 0 20px rgba(255, 216, 92, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--deep-violet);
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40px;
+      height: 40px;
+      background: var(--royal-gold);
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      z-index: 5;
+      filter: drop-shadow(0 0 10px rgba(255, 216, 92, 0.8));
+    }
+
+    /* Spin Button */
+    .spin-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .spin-button {
+      padding: 18px 40px;
+      border: none;
+      background: linear-gradient(135deg, var(--magenta-pulse), #D81B60);
+      color: white;
+      font-size: 1.3rem;
+      font-weight: 700;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 
+        0 8px 25px rgba(255, 64, 129, 0.5),
+        inset 0 1px 1px rgba(255, 255, 255, 0.3);
+      position: relative;
+      overflow: hidden;
+      letter-spacing: 1px;
+    }
+
+    .spin-button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.7s;
+    }
+
+    .spin-button:hover::before {
+      left: 100%;
+    }
+
+    .spin-button:hover {
+      transform: translateY(-5px) scale(1.05);
+      box-shadow: 
+        0 12px 30px rgba(255, 64, 129, 0.6),
+        inset 0 1px 1px rgba(255, 255, 255, 0.4);
+    }
+
+    .spin-button:active {
+      transform: translateY(2px) scale(0.98);
+    }
+
+    .spin-button:disabled {
+      background: linear-gradient(135deg, #666, #888);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .spin-button:disabled::before {
+      display: none;
+    }
+
+    .spin-cost {
+      font-size: 1.1rem;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 10px 20px;
+      border-radius: 12px;
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .spin-cost span {
+      color: var(--royal-gold);
+      font-weight: 700;
+    }
+
+    /* Prize Board */
+    .prize-board {
+      width: 100%;
+      max-width: 800px;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      padding: 25px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      margin-top: 20px;
+    }
+
+    .prize-board h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 1.8rem;
+      color: var(--royal-gold);
+    }
+
+    .prize-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 1rem;
+    }
+
+    .prize-table th, .prize-table td {
+      padding: 15px;
+      text-align: center;
+    }
+
+    .prize-table th {
+      background: linear-gradient(to right, rgba(255, 216, 92, 0.7), rgba(19, 194, 194, 0.6));
+      color: var(--deep-violet);
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .prize-table tr:nth-child(even) {
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .prize-table tr:hover {
+      background-color: rgba(255, 216, 92, 0.15);
+    }
+
+    .prize-emoji {
+      font-size: 1.8rem;
+    }
+
+    /* Status Message */
+    .status {
+      margin: 20px 0;
+      font-weight: 600;
+      padding: 15px 25px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.3);
+      font-size: 1.1rem;
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: center;
+      max-width: 500px;
+    }
+
+    /* Win Message */
+    .win-message {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(135deg, rgba(255, 216, 92, 0.9), rgba(19, 194, 194, 0.9));
+      padding: 25px 40px;
+      border-radius: 20px;
+      box-shadow: 
+        0 15px 40px rgba(0, 0, 0, 0.4),
+        0 0 0 4px rgba(255, 255, 255, 0.1);
+      font-size: 1.5rem;
+      font-weight: 700;
+      z-index: 100;
+      animation: floatIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), fadeOut 0.5s ease-in 2.5s forwards;
+      text-align: center;
+      max-width: 80%;
+      color: var(--deep-violet);
+      text-shadow: 0 1px 3px rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    /* Jackpot Animation */
+    .jackpot-animation {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(11, 5, 32, 0.85);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    .jackpot-content {
+      background: linear-gradient(135deg, rgba(255, 216, 92, 0.9), rgba(19, 194, 194, 0.9));
+      padding: 40px;
+      border-radius: 25px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      animation: pulse 1.5s infinite alternate;
+      transform-origin: center;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(10px);
+      max-width: 90%;
+    }
+
+    .jackpot-content h2 {
+      font-size: 3rem;
+      margin-bottom: 20px;
+      color: var(--deep-violet);
+      text-shadow: 0 2px 5px rgba(255, 255, 255, 0.5);
+    }
+
+    .jackpot-content p {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--magenta-pulse);
+      text-shadow: 0 2px 5px rgba(255, 255, 255, 0.5);
+      margin: 0;
+    }
+
+    /* Confetti */
+    .confetti {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      background-color: var(--royal-gold);
+      opacity: 0;
+      z-index: 999;
+      animation: confettiFall 5s linear forwards;
+      border-radius: 50%;
+    }
+
+    .confetti:nth-child(5n) {
+      background-color: var(--magenta-pulse);
+    }
+    .confetti:nth-child(5n+1) {
+      background-color: var(--teal-blue);
+    }
+    .confetti:nth-child(5n+2) {
+      background-color: #ffa502;
+    }
+    .confetti:nth-child(5n+3) {
+      background-color: #5f27cd;
+    }
+    .confetti:nth-child(5n+4) {
+      background-color: #1dd1a1;
+    }
+
+    /* Hidden class */
+    .hidden { 
+      display: none; 
+    }
+
+    /* Animations */
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    @keyframes shine {
+      0% { transform: translateX(-100%) rotate(30deg); }
+      100% { transform: translateX(100%) rotate(30deg); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes floatIn {
+      0% { transform: translate(-50%, -30%); opacity: 0; }
+      100% { transform: translate(-50%, -50%); opacity: 1; }
+    }
+
+    @keyframes fadeOut {
+      0% { opacity: 1; }
+      100% { opacity: 0; visibility: hidden; }
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-100vh) rotate(0deg) scale(0.5);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100vh) rotate(720deg) scale(1);
+        opacity: 0;
+      }
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 rgba(255, 216, 92, 0.7); }
+      100% { transform: scale(1.05); box-shadow: 0 0 30px rgba(255, 216, 92, 0.9); }
+    }
+
+    @keyframes numberRoll {
+      from { transform: translateY(-20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes segmentGlow {
+      0%, 100% { 
+        box-shadow: inset 0 0 10px rgba(255, 216, 92, 0.3);
+        transform: scale(1);
+      }
+      50% { 
+        box-shadow: inset 0 0 25px rgba(255, 216, 92, 0.8);
+        transform: scale(1.05);
+      }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      :root {
+        --wheel-size: 90vmin;
+      }
+
+      .game-header {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .player-info {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .game-title h1 {
+        font-size: 2.5rem;
+      }
+
+      .spin-button {
+        padding: 16px 35px;
+        font-size: 1.2rem;
+      }
+
+      .prize-board {
+        padding: 20px 15px;
+      }
+
+      .prize-table th, .prize-table td {
+        padding: 12px 8px;
+        font-size: 0.9rem;
+      }
+
+      .prize-emoji {
+        font-size: 1.5rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .login-box {
+        padding: 30px 20px;
+      }
+
+      .game-title h1 {
+        font-size: 2rem;
+      }
+
+      .player-info {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .player-info p {
+        width: 100%;
+        text-align: center;
+      }
+
+      .spin-button {
+        width: 90%;
+      }
+
+      .prize-table {
+        font-size: 0.8rem;
+      }
+
+      .prize-table th, .prize-table td {
+        padding: 10px 5px;
+      }
+    }
+
+    /* Input Styles */
+    input {
+      width: 85%;
+      padding: 14px 18px;
+      margin: 12px 0;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 1rem;
+      background: rgba(0, 0, 0, 0.2);
+      color: white;
+      transition: all 0.3s ease;
+      box-sizing: border-box;
+      backdrop-filter: blur(5px);
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--teal-blue);
+      box-shadow: 0 0 0 2px rgba(19, 194, 194, 0.3);
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    button {
+      padding: 14px 24px;
+      border: none;
+      background: linear-gradient(135deg, var(--teal-blue), #0D9488);
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 
+        0 6px 20px rgba(19, 194, 194, 0.4),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2);
+      margin-top: 15px;
+      width: 85%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        to bottom right,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.3) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: rotate(30deg);
+      animation: shine 4s infinite;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 
+        0 8px 25px rgba(19, 194, 194, 0.5),
+        inset 0 1px 1px rgba(255, 255, 255, 0.3);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    /* Login Illustration */
+    .login-illustration {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: -30px;
+      margin-bottom: 20px;
+      z-index: 0;
+    }
+
+    .login-illustration img {
+      width: 80%;
+      max-width: 440px;
+      height: auto;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.3));
+    }
+  </style>
+</head>
+<body>
+  <!-- Login Section -->
+  <div class="login-box" id="loginBox">
+    <div class="loading-overlay" id="loginLoading">
+      <div class="loading-spinner"></div>
+    </div>
+    <div class="login-illustration">
+      <img src="https://raw.githubusercontent.com/Daravuth995/Flip-Game-Official-/refs/heads/main/29FDECEB-AE58-485E-9DF5-CA3299AF292B.png" alt="Login Background Characters" />
+    </div>
+    <h2>Login</h2>
+    <input type="text" id="studentId" placeholder="Student ID" required />
+    <input type="password" id="studentPassword" placeholder="Password" required />
+    <button onclick="login()">Enter Game</button>
+    <div id="loginMsg" class="status"></div>
+  </div>
+
+  <!-- Game Section -->
+  <div class="game-container hidden" id="gameContainer">
+    <!-- Game Header -->
+    <div class="game-header">
+      <div class="player-info">
+        <p>👤 <span id="studentName"></span></p>
+        <p>🏆 Points: <span id="studentPoints">0</span></p>
+        <p>💰 Jackpot: <span id="jackpotValue">350</span></p>
+      </div>
+    </div>
+
+    <!-- Game Title -->
+    <div class="game-title">
+      <h1>LUCKY SPIN ROYALE</h1>
+      <p>Spin the wheel and win amazing prizes!</p>
+    </div>
+
+    <!-- Wheel Section -->
+    <div class="wheel-container">
+      <div class="wheel" id="wheel">
+        <!-- Wheel segments will be generated here -->
+      </div>
+      <div class="wheel-center">SPIN</div>
+      <div class="wheel-pointer"></div>
+    </div>
+
+    <!-- Spin Button Section -->
+    <div class="spin-section">
+      <button class="spin-button" id="spinButton" onclick="spinWheel()">
+        SPIN NOW 🔥
+      </button>
+      <div class="spin-cost">
+        Cost: <span id="spinCost">...</span> point(s)
+      </div>
+    </div>
+
+    <!-- Status Message -->
+    <div id="result" class="status"></div>
+
+    <!-- Prize Board -->
+    <div class="prize-board">
+      <h2>🎯 Prize Board</h2>
+      <table class="prize-table" id="prizeTable">
+        <thead>
+          <tr>
+            <th>Emoji</th>
+            <th>Prize</th>
+            <th>Points</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Agreement Modal -->
+  <div id="agreementModal" style="
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(8px);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  ">
+    <div style="
+      background: rgba(255, 255, 255, 0.1);
+      padding: 30px;
+      border-radius: 20px;
+      max-width: 600px;
+      width: 90%;
+      color: white;
+      font-family: 'Poppins', sans-serif;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      text-align: left;
+    ">
+      <h2>🎓 Game Participation Agreement</h2>
+      <p>This game is part of our classroom activities to help you stay motivated and improve your English communication skills.</p>
+      <ul>
+        <li>✅ Use your points responsibly and fairly.</li>
+        <li>✅ Understand that prizes are randomly given.</li>
+        <li>✅ Do not attempt to cheat or abuse the system.</li>
+        <li>✅ Respect classroom rules and purpose of this game.</li>
+      </ul>
+      <p>By clicking "I Agree", you accept the terms and may begin playing.</p>
+      <button onclick="acceptAgreement()" style="
+        background: linear-gradient(to right, var(--teal-blue), #0D9488);
+        color: white;
+        padding: 12px 24px;
+        font-weight: bold;
+        border-radius: 12px;
+        border: none;
+        margin-top: 10px;
+        cursor: pointer;
+      ">I Agree</button>
+    </div>
+  </div>
+
+  <!-- Restriction Overlay -->
+  <div id="restrictionOverlay" style="
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:10000;
+    background: rgba(11, 5, 32, 0.85);
+    backdrop-filter: blur(8px);
+    align-items: center;
+    justify-content: center;
+  ">
+    <div id="restrictionMsgBox" style="
+      background: rgba(255,255,255,0.15);
+      border-radius: 20px;
+      padding: 32px 18px;
+      color: #fff;
+      font-size: 1.2rem;
+      font-family: 'Poppins',sans-serif;
+      max-width: 90vw;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.34);
+      text-align: center;
+      border: 1.5px solid rgba(255,255,255,0.2);
+    "></div>
+  </div>
+
+  <script>
+    // Backend endpoint
+    const endpoint = 'https://script.google.com/macros/s/AKfycbxKSDSZm-iM9dTqT_noZ_EC1DV-lFcIinJGt-2sIdBCcWbfahyx_8uOKsEbenaeQMKa/exec';
+    
+    // Game state variables
+    let studentID = '';
+    let studentPassword = '';
+    let isSpinning = false;
+    let currentRotation = 0;
+    let prizes = [];
+    let spinCost = 0;
+
+    // DOM elements
+    const loginBox = document.getElementById('loginBox');
+    const gameContainer = document.getElementById('gameContainer');
+    const studentNameEl = document.getElementById('studentName');
+    const studentPointsEl = document.getElementById('studentPoints');
+    const spinCostEl = document.getElementById('spinCost');
+    const resultEl = document.getElementById('result');
+    const wheel = document.getElementById('wheel');
+    const spinButton = document.getElementById('spinButton');
+    const prizeTableBody = document.querySelector('#prizeTable tbody');
+
+    // Login function
+    function login() {
+      const id = document.getElementById('studentId').value.trim();
+      const pass = document.getElementById('studentPassword').value.trim();
+      if (!id || !pass) return alert('Please enter both ID and password.');
+
+      // Show loading animation
+      document.getElementById('loginLoading').classList.add('active');
+
+      const formData = new FormData();
+      formData.append("action", "login");
+      formData.append("id", id);
+      formData.append("password", pass);
+
+      fetch(endpoint, { method: "POST", body: formData })
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById('loginLoading').classList.remove('active');
+
+          if (data.success) {
+            studentID = id;
+            studentPassword = pass;
+            studentNameEl.innerText = data.name;
+            animateNumberChange('studentPoints', 0, data.points);
+
+            loginBox.classList.add('hidden');
+            gameContainer.classList.remove('hidden');
+            showAgreementModal();
+            fetchPrizeBoard();
+
+            // Restriction check
+            checkRestrictionStatus(id);
+          } else {
+            document.getElementById('loginMsg').innerText = data.message;
+          }
+        })
+        .catch(() => {
+          document.getElementById('loginLoading').classList.remove('active');
+          document.getElementById('loginMsg').innerText = "Error connecting to server.";
+        });
+    }
+
+    // Fetch prize board and build wheel
+    function fetchPrizeBoard() {
+      const formData = new FormData();
+      formData.append("action", "getSlotConfig");
+
+      fetch(endpoint, { method: "POST", body: formData })
+        .then(res => res.json())
+        .then(data => {
+          spinCost = data.spinCost;
+          spinCostEl.innerText = spinCost;
+          prizes = data.prizes;
+
+          // Build prize table
+          prizeTableBody.innerHTML = '';
+          prizes.forEach(prize => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+              <td class="prize-emoji">${prize.Emoji}</td>
+              <td>${prize.PrizeName}</td>
+              <td>${prize.RewardPoints}</td>
+            `;
+            prizeTableBody.appendChild(row);
+          });
+
+          // Build wheel segments
+          buildWheel();
+        })
+        .catch(err => {
+          console.error("Error fetching prize board:", err);
+          resultEl.innerText = "Error loading prize board.";
+        });
+    }
+
+    // Build wheel segments
+    function buildWheel() {
+      wheel.innerHTML = '';
+      const segmentCount = prizes.length;
+      const segmentAngle = 360 / segmentCount;
+
+      prizes.forEach((prize, index) => {
+        const segment = document.createElement('div');
+        segment.className = 'wheel-segment';
+        segment.style.transform = `rotate(${index * segmentAngle}deg)`;
+        
+        // Alternate colors for visual distinction
+        if (index % 2 === 0) {
+          segment.style.background = 'linear-gradient(135deg, rgba(255, 216, 92, 0.2), rgba(19, 194, 194, 0.15))';
+        } else {
+          segment.style.background = 'linear-gradient(135deg, rgba(255, 64, 129, 0.2), rgba(13, 148, 136, 0.15))';
+        }
+
+        const content = document.createElement('div');
+        content.className = 'segment-content';
+        content.innerHTML = `
+          <div class="segment-emoji">${prize.Emoji}</div>
+          <div class="segment-name">${prize.PrizeName}</div>
+        `;
+        
+        segment.appendChild(content);
+        wheel.appendChild(segment);
+      });
+    }
+
+    // Enhanced spin wheel function with precise stopping
+    async function spinWheel() {
+      if (isSpinning) return;
+      
+      const currentPoints = parseInt(studentPointsEl.textContent);
+      if (currentPoints < spinCost) {
+        resultEl.innerText = "Not enough points to spin!";
+        return;
+      }
+
+      isSpinning = true;
+      spinButton.disabled = true;
+      resultEl.innerText = "Spinning...";
+
+      // Call backend to get spin result
+      const formData = new FormData();
+      formData.append("action", "handleCardGame");
+      formData.append("id", studentID);
+      formData.append("password", studentPassword);
+
+      try {
+        const response = await fetch(endpoint, { method: "POST", body: formData });
+        const data = await response.json();
+
+        if (!data.success) {
+          resultEl.innerText = data.message;
+          isSpinning = false;
+          spinButton.disabled = false;
+          return;
+        }
+
+        // Find the index of the winning prize
+        const prizeIndex = prizes.findIndex(prize => prize.Emoji === data.emoji);
+        if (prizeIndex === -1) {
+          console.error("Prize not found:", data.emoji);
+          isSpinning = false;
+          spinButton.disabled = false;
+          return;
+        }
+
+        // Calculate precise stop angle for the wheel
+        const segmentCount = prizes.length;
+        const segmentAngle = 360 / segmentCount;
+        
+        // Calculate the exact angle to stop at the center of the winning segment
+        // The pointer is at top (0°), so we need the segment to be positioned at 270° (bottom)
+        const targetSegmentCenterAngle = 270 - (prizeIndex * segmentAngle);
+        
+        // Calculate full rotations (at least 5 full rotations for visual effect)
+        const fullRotations = 5;
+        const stopAngle = (fullRotations * 360) + targetSegmentCenterAngle;
+        
+        // Apply the spin animation with improved easing
+        wheel.style.transition = 'transform 4s cubic-bezier(0.17, 0.67, 0.21, 0.99)';
+        wheel.style.transform = `rotate(${currentRotation + stopAngle}deg)`;
+        
+        // Update the current rotation for the next spin
+        currentRotation += stopAngle;
+
+        // Update points with animation
+        animateNumberChange('studentPoints', currentPoints, currentPoints - spinCost);
+
+        // Set up completion callback when animation ends
+        wheel.addEventListener('transitionend', function onSpinEnd() {
+          wheel.removeEventListener('transitionend', onSpinEnd);
+          
+          // Highlight winning segment
+          highlightWinningSegment(prizeIndex);
+          
+          // Update balance with final result
+          animateNumberChange('studentPoints', currentPoints - spinCost, data.remaining);
+          
+          // Show result message
+          const winMsg = data.change > 0 ? 
+            `🎉 You won ${data.prize} (+${data.change} Points!)` : 
+            `🙏 Thank You for playing!`;
+          showWinMessage(winMsg);
+          
+          // Trigger confetti for jackpot
+          if (data.hitJackpot) {
+            triggerConfetti();
+            showJackpotAnimation();
+          }
+          
+          resultEl.innerText = "";
+          isSpinning = false;
+          spinButton.disabled = false;
+        });
+
+      } catch (error) {
+        console.error("Error during spin:", error);
+        resultEl.innerText = "Error contacting server.";
+        isSpinning = false;
+        spinButton.disabled = false;
+      }
+    }
+
+    // Highlight the winning segment
+    function highlightWinningSegment(index) {
+      const segments = document.querySelectorAll('.wheel-segment');
+      segments.forEach(segment => {
+        segment.style.animation = 'none';
+      });
+      
+      if (segments[index]) {
+        segments[index].style.animation = 'segmentGlow 0.5s ease-in-out 3';
+      }
+    }
+
+    // Show win message
+    function showWinMessage(message) {
+      const existingMsg = document.querySelector('.win-message');
+      if (existingMsg) existingMsg.remove();
+      
+      const msg = document.createElement('div');
+      msg.className = 'win-message';
+      msg.textContent = message;
+      document.body.appendChild(msg);
+      
+      setTimeout(() => {
+        msg.remove();
+      }, 3000);
+    }
+
+    // Show jackpot animation
+    function showJackpotAnimation() {
+      const jackpot = document.createElement('div');
+      jackpot.className = 'jackpot-animation';
+      jackpot.innerHTML = `
+        <div class="jackpot-content">
+          <h2>JACKPOT!</h2>
+          <p>+20 BONUS POINTS!</p>
+        </div>
+      `;
+      document.body.appendChild(jackpot);
+      
+      setTimeout(() => {
+        jackpot.style.animation = 'fadeOut 0.5s ease-out forwards';
+        setTimeout(() => {
+          jackpot.remove();
+        }, 500);
+      }, 3000);
+    }
+
+    // Create confetti effect
+    function triggerConfetti() {
+      for (let i = 0; i < 150; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.width = Math.random() * 12 + 6 + 'px';
+        confetti.style.height = Math.random() * 12 + 6 + 'px';
+        confetti.style.animationDuration = Math.random() * 3 + 2 + 's';
+        confetti.style.animationDelay = Math.random() * 2 + 's';
+        document.body.appendChild(confetti);
+        
+        setTimeout(() => {
+          confetti.remove();
+        }, 7000);
+      }
+      
+      // Vibrate if supported
+      if (navigator.vibrate) {
+        navigator.vibrate([100, 50, 100, 50, 100]);
+      }
+    }
+
+    // Animate number changes
+    function animateNumberChange(elementId, start, end) {
+      const element = document.getElementById(elementId);
+      const duration = 1000;
+      const startTime = performance.now();
+      
+      function updateNumber(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const value = Math.floor(start + (end - start) * progress);
+        
+        element.innerHTML = `<span class="number-animate">${value}</span>`;
+        
+        if (progress < 1) {
+          requestAnimationFrame(updateNumber);
+        }
+      }
+      
+      requestAnimationFrame(updateNumber);
+    }
+
+    // Agreement modal functions
+    function showAgreementModal() {
+      document.getElementById('agreementModal').style.display = 'flex';
+    }
+
+    function acceptAgreement() {
+      document.getElementById('agreementModal').style.display = 'none';
+    }
+
+    // Restriction functions
+    function checkRestrictionStatus(studentId) {
+      fetch(endpoint, {
+        method: "POST",
+        body: new URLSearchParams({
+          action: "getRestrictionMessage",
+          id: studentId
+        })
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.message && data.message.trim() !== "") {
+            showRestrictionOverlay(data.message);
+          }
+        })
+        .catch(() => {
+          // Optionally handle fetch error
+        });
+    }
+
+    function showRestrictionOverlay(msg) {
+      var overlay = document.getElementById('restrictionOverlay');
+      var msgBox = document.getElementById('restrictionMsgBox');
+      msgBox.innerHTML = msg || 'Access restricted by administrator.';
+      overlay.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+  </script>
+</body>
+</html>
